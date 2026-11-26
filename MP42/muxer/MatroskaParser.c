@@ -1569,10 +1569,14 @@ static void parseTrackEntry(MatroskaFile *mf,ulonglong toplen) {
         errorjmp(mf,"Duplicate Track Name");
       STRGETA(mf,t.Name,len);
       break;
-    case 0x22b59c: // Language
+    case 0x22b59c: // Language (ISO-639-2/B; the id mkvtoolnix & ffmpeg write)
       readLangCC(mf, len, t.Language);
       break;
-    case 0x22B59D: // LanguageBCP47
+    case 0x447a: // TrackLanguage (newer spec id for the same ISO-639-2/B value)
+      readLangCC(mf, len, t.Language);
+      break;
+    case 0x22B59D: // LanguageBCP47 (IETF BCP-47 tag, e.g. "en-US"; files
+                   // written by modern mkvtoolnix may carry only this one)
       STRGETA(mf,t.LanguageBCP47,len);
       break;
     case 0x86: // CodecID

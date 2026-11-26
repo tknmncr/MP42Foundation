@@ -17,7 +17,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithSourceURL:(NSURL *)URL trackID:(MP42TrackId)trackID fileHandle:(MP42FileHandle)fileHandle;
 - (BOOL)writeToFile:(MP42FileHandle)fileHandle error:(NSError * __autoreleasing *)outError;
 
-@property(nonatomic, readwrite) MP42TrackId trackId;
+// Localized media-type label ("Video", "Sound", …) shown when the container
+// carries no explicit track name.
+- (NSString *)defaultName;
+
+// trackId is readwrite in the public header
 @property(nonatomic, readwrite) MP42TrackId sourceId;
 
 @property(nonatomic, readwrite, copy, nullable) NSURL *URL;

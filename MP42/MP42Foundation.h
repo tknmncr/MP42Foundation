@@ -32,4 +32,9 @@
 #import <MP42Foundation/MP42RelatedItem.h>
 #import <MP42Foundation/MP42SecurityAccessToken.h>
 
+#import <MP42Foundation/MP42Ebml.h>
+#import <MP42Foundation/MP42MatroskaTagMapping.h>
+#import <MP42Foundation/MP42MkvRemuxer.h>
+#import <MP42Foundation/MP42MkvTagWriter.h>
+
 #endif /* MP42Foundation_h */

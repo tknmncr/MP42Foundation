@@ -21,7 +21,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @interface MP42Track : NSObject <NSSecureCoding, NSCopying, MP42SecurityScope>
 
-@property(nonatomic, readonly) MP42TrackId trackId;
+// The muxer assigns the final id while writing (-[MP42File addTrack:]
+// zeroes it to mark the track as pending); hosts that build a model which
+// is never muxed (e.g. Matroska tags-only documents) can restore display
+// ids directly.
+@property(nonatomic, readwrite) MP42TrackId trackId;
 
 @property(nonatomic, readonly, copy, nullable) NSURL *URL;
 

@@ -98,6 +98,11 @@ static NSArray<UTType *> *_supportedContentTypes API_AVAILABLE(macos(11.0));
     return [[self supportedFileFormats] containsObject:fileType.lowercaseString];
 }
 
++ (BOOL)isMatroskaFileType:(NSString *)fileType
+{
+    return [[MP42MkvImporter supportedFileFormats] containsObject:fileType.lowercaseString];
+}
+
 + (NSArray<UTType *> *)supportedContentTypes
 {
     return _supportedContentTypes;
@@ -116,13 +121,27 @@ static NSArray<UTType *> *_supportedContentTypes API_AVAILABLE(macos(11.0));
 
 - (instancetype)initWithURL:(NSURL *)fileURL error:(NSError * __autoreleasing *)error
 {
+    return [self initWithURL:fileURL tagsOnly:NO error:error];
+}
+
+- (instancetype)initWithURL:(NSURL *)fileURL tagsOnly:(BOOL)tagsOnly error:(NSError * __autoreleasing *)error
+{
+    // Called on MP42FileImporter itself (the factory path, e.g. from the app):
+    // pick and allocate the subclass for the extension. Called on a subclass
+    // instance that ignores tagsOnly (it inherits this method), forward to
+    // its real designated initializer instead — MP42MkvImporter overrides this
+    // method outright, so it never lands here.
+    if (![self isMemberOfClass:[MP42FileImporter class]]) {
+        return [self initWithURL:fileURL error:error];
+    }
+
     self = nil;
 
     // Initialize the right file importer subclass
     for (Class c in _fileImporters) {
         if ([c canInitWithFileType:fileURL.pathExtension]) {
 
-            self = [[c alloc] initWithURL:fileURL error:error];
+            self = [[c alloc] initWithURL:fileURL tagsOnly:tagsOnly error:error];
             if (self) {
                 for (MP42Track *track in _tracksArray) {
                     track.importer = self;

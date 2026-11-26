@@ -28,7 +28,7 @@ typedef struct muxer_helper {
 
 @interface MP42Track ()
 
-@property(nonatomic, readwrite) MP42TrackId trackId;
+// trackId is already readwrite in the public header (see MP42Track.h)
 @property(nonatomic, readwrite) MP42TrackId sourceId;
 
 @property(nonatomic, readwrite, copy, nullable) NSURL *URL;
