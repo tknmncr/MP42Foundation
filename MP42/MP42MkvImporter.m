@@ -360,6 +360,23 @@ MP42_OBJC_DIRECT_MEMBERS
                                 timestamp:timestamp];
                 }
             }
+
+            // The model keeps one language per chapter track; ChapterDisplay
+            // allows one per atom — adopt the first ChapterLanguage found.
+            // Without this the remuxer's rebuild silently drops non-English
+            // chapter languages (it derives ChapterLanguage from this very
+            // property; absent/eng = omitted = spec default "eng").
+            for (unsigned int xi = 0; xi < chapters->nChildren; xi++) {
+                struct ChapterDisplay *display = chapters->Children[xi].Display;
+                if (display && display->Language[0]) {
+                    NSString *chapterLang = [MP42Languages.defaultManager
+                        extendedTagForISO_639_2b:@(display->Language)];
+                    if (chapterLang.length) {
+                        newTrack.language = chapterLang;
+                    }
+                    break;
+                }
+            }
             [self addTrack:newTrack];
         }
 

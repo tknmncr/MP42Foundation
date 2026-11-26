@@ -64,8 +64,9 @@ enum {
     MP42MkvElementTimecodeScale      = 0x2AD7B2, // unsigned integer, default 1000000 (1 ms in ns)
     MP42MkvElementDuration           = 0x4489,   // float, TimecodeScale units
 
-    // Chapters children (MP42MkvElementChapters). DisplayUnitID (0x76) and
-    // ChapterLanguage (0x437C, default "eng") are omitted on write.
+    // Chapters children (MP42MkvElementChapters). DisplayUnitID (0x76) is
+    // omitted on write; ChapterLanguage (0x437C) is written from the chapter
+    // track's language, omitted when it is nil or ISO "eng" (the spec default).
     MP42MkvElementEditionEntry       = 0x45B9,
     MP42MkvElementEditionUID         = 0x45BC, // unsigned integer, mandatory (1 edition 1 UID)
     MP42MkvElementChapterUID         = 0x73C4, // unsigned integer, mandatory — ffmpeg
@@ -82,6 +83,7 @@ enum {
     MP42MkvElementChapterTimeEnd     = 0x92, // unsigned integer, ns; omit when unknown
     MP42MkvElementChapterDisplay     = 0x80,
     MP42MkvElementChapterString      = 0x85, // UTF-8 string
+    MP42MkvElementChapterLanguage    = 0x437C, // ISO-639-2/B, default "eng"
 
     MP42MkvElementAttachments        = 0x1941A469,
     MP42MkvElementAttachedFile       = 0x61A7,

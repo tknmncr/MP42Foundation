@@ -1278,6 +1278,19 @@ static uint64_t MkvSplitMix64(uint64_t *state)
             return NSOrderedSame;
         }];
 
+    // ChapterDisplay/ChapterLanguage: the model carries one language for the
+    // whole track (Matroska allows one per display, but every common tool
+    // stamps the same value on all atoms). Omit it when nil or when the ISO
+    // tag is eng — eng is the spec default, and omitting keeps the bytes
+    // identical to writers that predate language support.
+    NSString *chapterLanguage = nil;
+    if (track.language.length) {
+        NSString *iso = [MP42Languages.defaultManager ISO_639_2CodeForExtendedTag:track.language];
+        if (iso.length == 3 && ![iso isEqualToString:@"eng"]) {
+            chapterLanguage = iso;
+        }
+    }
+
     NSUInteger count = samples.count;
     NSMutableArray<NSNumber *> *starts = [NSMutableArray arrayWithCapacity:count];
     uint64_t previous = 0;
@@ -1333,6 +1346,11 @@ static uint64_t MkvSplitMix64(uint64_t *state)
         }
         NSMutableData *display = [NSMutableData data];
         [MP42Ebml appendStringElement:MP42MkvElementChapterString string:title to:display];
+        if (chapterLanguage) {
+            [MP42Ebml appendStringElement:MP42MkvElementChapterLanguage
+                                    string:chapterLanguage
+                                        to:display];
+        }
         [MP42Ebml appendElement:MP42MkvElementChapterDisplay payload:display to:atom];
 
         [MP42Ebml appendElement:MP42MkvElementChapterAtom payload:atom to:edition];
