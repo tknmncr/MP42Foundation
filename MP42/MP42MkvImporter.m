@@ -339,6 +339,11 @@ MP42_OBJC_DIRECT_MEMBERS
             UInt64 scaledDuration = (UInt64)segInfo->Duration / SCALE_FACTOR;
             [newTrack setDuration:scaledDuration];
 
+            // Chapter Start/End are absolute *nanoseconds* regardless of the
+            // segment's TimecodeScale — libmatroska writes and reads them that
+            // way (verified against mkvmerge-written files read back by both
+            // mkvinfo and ffprobe), so ns -> ms is a plain /1e6. The parser's
+            // Seg.Duration, by contrast, is already ns-scaled.
             for (unsigned int xi = 0; xi < chapters->nChildren; xi++) {
                 uint64_t timestamp = (chapters->Children[xi].Start) / SCALE_FACTOR;
                 if (!xi) {
