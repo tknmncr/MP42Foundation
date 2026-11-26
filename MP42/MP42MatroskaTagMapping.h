@@ -47,12 +47,17 @@ enum {
     MP42MkvElementTrackLanguageIETF  = 0x22B59D, // BCP-47 string, e.g. "en-US"
     MP42MkvElementTrackFlagEnabled   = 0xB9, // unsigned integer, default 1
     MP42MkvElementTrackFlagForced    = 0x55AA, // unsigned integer, default 0
+    MP42MkvElementTrackType          = 0x83, // unsigned integer: 1 video, 2 audio, 17 subtitle
+    MP42MkvElementFlagLacing         = 0x9C, // unsigned integer, default 1 (mkvmerge writes 0 for subtitles)
+    MP42MkvElementCodecID            = 0x86, // ASCII string, e.g. "S_TEXT/UTF8"
     MP42MkvElementChapters           = 0x1043A770,
     MP42MkvElementCluster            = 0x1F43B675,
     MP42MkvElementClusterTimeCode    = 0xE7, // unsigned integer, cluster child
     MP42MkvElementSimpleBlock        = 0xA3, // cluster child; payload starts with the track-number vint
     MP42MkvElementBlockGroup         = 0xA0, // cluster child; the track comes from its Block child
     MP42MkvElementBlock              = 0xA1, // BlockGroup child (inside SimpleBlock it is 0xA3)
+    MP42MkvElementBlockDuration      = 0x9B, // unsigned integer, BlockGroup child: display duration
+                                            // in TrackTimecodeScale units (default scale = 1 ms)
 
     MP42MkvElementAttachments        = 0x1941A469,
     MP42MkvElementAttachedFile       = 0x61A7,
