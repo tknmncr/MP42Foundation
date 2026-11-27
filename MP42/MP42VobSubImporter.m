@@ -37,6 +37,8 @@ MP42_OBJC_DIRECT_MEMBERS
 	NSString		*language;
 	int				index;
     long            duration;
+    int             imageWidth;
+    int             imageHeight;
 	NSMutableArray<SBVobSubSample *> *samples;
 }
 
@@ -206,6 +208,13 @@ static NSArray<SBVobSubTrack *> * LoadVobSubSubtitles(NSURL *theDirectory, NSStr
                 }
             }
 
+            // The `size:` line is global private data that appears before the
+            // first track header, so apply it to every parsed track.
+            for (SBVobSubTrack *track in tracks) {
+                track->imageWidth = imageWidth;
+                track->imageHeight = imageHeight;
+            }
+
             return [tracks copy];
         }
     bail:
@@ -246,6 +255,17 @@ MP42_OBJC_DIRECT_MEMBERS
             newTrack.language = [MP42Languages.defaultManager extendedTagForISO_639_1:track->language];
             newTrack.timescale = 1000;
             newTrack.duration = track->duration;
+
+            // Carry the frame size declared by the idx `size:` line into the
+            // model, so the muxer can mux the subpic track at the size the
+            // subtitle actually uses instead of a generic default.
+            // Note: trackWidth/trackHeight are intentionally left unset here:
+            // the tx3g conversion path reads them as the tx3g default text box
+            // size, which must keep its own 0.15-height fallback.
+            if (track->imageWidth > 0 && track->imageHeight > 0) {
+                newTrack.width = (uint64_t)track->imageWidth;
+                newTrack.height = (uint64_t)track->imageHeight;
+            }
 
             [self addTrack:newTrack];
         }

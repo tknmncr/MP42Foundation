@@ -576,7 +576,27 @@ MP42_OBJC_DIRECT_MEMBERS
                 continue;
             }
 
-            dstTrackId = MP4AddSubpicTrack(_fileHandle, timeScale, 640, 480);
+            MP42SubtitleTrack *subTrack = (MP42SubtitleTrack *)track;
+            // Prefer the user-editable scaled size (tkhd), fall back to the size
+            // declared by the source subtitle itself (e.g. the vobsub idx `size:`
+            // line), then to the historical 640x480 default.
+            uint16_t subpicWidth = 640, subpicHeight = 480;
+            if (subTrack.trackWidth >= 1 && subTrack.trackWidth <= UINT16_MAX &&
+                subTrack.trackHeight >= 1 && subTrack.trackHeight <= UINT16_MAX) {
+                subpicWidth = (uint16_t)subTrack.trackWidth;
+                subpicHeight = (uint16_t)subTrack.trackHeight;
+            } else if (subTrack.width >= 1 && subTrack.width <= UINT16_MAX &&
+                       subTrack.height >= 1 && subTrack.height <= UINT16_MAX) {
+                subpicWidth = (uint16_t)subTrack.width;
+                subpicHeight = (uint16_t)subTrack.height;
+            }
+
+            dstTrackId = MP4AddSubpicTrack(_fileHandle, timeScale, subpicWidth, subpicHeight);
+
+            // Mirror the written display size back into the model, like the
+            // 3GText branch does, so the GUI shows what was actually muxed.
+            subTrack.trackWidth = subpicWidth;
+            subTrack.trackHeight = subpicHeight;
 
             uint32_t *subPalette = (uint32_t *) magicCookie.bytes;
             for (int ii = 0; ii < 16; ii++) {
